@@ -126,6 +126,37 @@ ssh root@<ROBOT_IP> 'sync && reboot'
 
 After ~30 seconds the robot boots cleanly through stock `dm-verity` (`Verified OK`), reconnects to Wi-Fi, and starts Dropbear automatically — no physical buttons or UART required from this point on.
 
+### 6. (Optional) Enable persistent Micro-USB access (`rndis,adb` + root `adb shell`)
+
+Stock firmware `3.5.3_0017` still includes `/bin/adbd` and the kernel `android_usb` gadget (`adb`, `rndis`, `acm`), but `/usr/sbin/log-server` runs `echo 0 > /sys/class/android_usb/android0/enable` at boot and stock `/bin/adb_shell` prompts for `/bin/login`.
+
+To re-enable high-speed (480 Mbps) Micro-USB access persistently in `/overlay`:
+
+```sh
+ssh root@<ROBOT_IP> 'sh -s' < uart-root/enable_usb_adb.sh
+```
+
+This configures a `procd` service (`/etc/init.d/usb-adb`, `S99usb-adb`) with a short boot-window guard against `log-server`, replaces `/bin/adb_shell` in `/overlay` with `/bin/ash`, and exposes a composite **`rndis,adb`** gadget:
+* **macOS / Linux / Windows (`adb`):**
+  ```sh
+  adb devices
+  adb shell
+  adb forward tcp:2222 tcp:22 && ssh -p 2222 root@127.0.0.1
+  ```
+* **Linux / Raspberry Pi (`rndis0` USB Ethernet):** automatically appears as a 480 Mbps network interface (`usb0` / `enx...`) with the robot at static IP `192.168.42.10/24` (configurable via `RNDIS_IP=...`).
+
+### 7. Recommended post-root checklist
+
+* **Block Xiaomi cloud / OTA updates** so an unintended OTA cannot wipe `/overlay`:
+  ```sh
+  ssh root@<ROBOT_IP> 'for d in "" de. ea. in. pv. ru. sg. st. tw. us.; do echo "127.0.0.1 ${d}ot.io.mi.com ${d}ott.io.mi.com"; done >> /etc/hosts && sync'
+  ```
+* **Set your own `root` password for UART login** (optional — SSH remains key-only via `-s -g`):
+  ```sh
+  ssh root@<ROBOT_IP> passwd
+  ```
+* **Watch partition space:** `/overlay` has only ~7.7 MiB free; store larger binaries, maps, or custom software (e.g. Valetudo or VacuumTiger) under `/mnt/UDISK` (~75 MiB free).
+
 ---
 
 ## Dead ends & hardware notes (to save others time)
