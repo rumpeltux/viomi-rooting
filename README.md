@@ -48,6 +48,11 @@ following experimental procedure based on
 
     NEW_V8=1 ./viomi-root.sh
 
+If ADB does not work at all on your `viomi.vacuum.v8` (e.g. stock firmware `3.5.3_0017`
+on the `CRL-200S` board), see [uart-root/README.md](uart-root/README.md) for a
+non-destructive UART + `ramfs` method with full Wi-Fi NAND backup and modern static
+Dropbear SSH (`ssh-ed25519`) that keeps `dm-verity` intact.
+
 ## What’s the script doing?
 
 1. Enable the `adb shell` command.
