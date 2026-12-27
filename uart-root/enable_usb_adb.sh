@@ -90,7 +90,23 @@ setup_gadget
 EOF
 chmod 755 /usr/sbin/usb-adb-setup
 
-# 4. procd init service (starts after S90robotManager)
+# 4. Hotplug hook: Linux 3.4 android_usb recreates rndis0 (dropping its IP/MAC)
+#    whenever adbd rebinds the composite gadget on USB connect/disconnect.
+mkdir -p /etc/hotplug.d/net
+cat > /etc/hotplug.d/net/50-rndis0 << EOF
+#!/bin/sh
+DEV="\${DEVICENAME:-\$INTERFACE}"
+[ "\$DEV" = "rndis0" ] || exit 0
+case "\$ACTION" in
+	add|move)
+		ifconfig rndis0 hw ether '${RNDIS_DEV_MAC}' 2>/dev/null || true
+		ifconfig rndis0 '${RNDIS_IP}' netmask '${RNDIS_MASK}' up 2>/dev/null || true
+		;;
+esac
+EOF
+chmod 755 /etc/hotplug.d/net/50-rndis0
+
+# 5. procd init service (starts after S90robotManager)
 cat > /etc/init.d/usb-adb << 'EOF'
 #!/bin/sh /etc/rc.common
 START=99

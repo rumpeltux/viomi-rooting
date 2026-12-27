@@ -136,14 +136,14 @@ To re-enable high-speed (480 Mbps) Micro-USB access persistently in `/overlay`:
 ssh root@<ROBOT_IP> 'sh -s' < uart-root/enable_usb_adb.sh
 ```
 
-This configures a `procd` service (`/etc/init.d/usb-adb`, `S99usb-adb`) with a short boot-window guard against `log-server`, replaces `/bin/adb_shell` in `/overlay` with `/bin/ash`, and exposes a composite **`rndis,adb`** gadget:
+This configures a `procd` service (`/etc/init.d/usb-adb`, `S99usb-adb`) with a short boot-window guard against `log-server`, installs an OpenWrt net hotplug hook (`/etc/hotplug.d/net/50-rndis0`) so `rndis0` automatically restores its static IP whenever USB reconnects or `adbd` rebinds the Linux 3.4 composite gadget, replaces `/bin/adb_shell` in `/overlay` with `/bin/ash`, and exposes a composite **`rndis,adb`** gadget:
 * **macOS / Linux / Windows (`adb`):**
   ```sh
   adb devices
   adb shell
   adb forward tcp:2222 tcp:22 && ssh -p 2222 root@127.0.0.1
   ```
-* **Linux / Raspberry Pi (`rndis0` USB Ethernet):** automatically appears as a 480 Mbps network interface (`usb0` / `enx...`) with the robot at static IP `192.168.42.10/24` (configurable via `RNDIS_IP=...`).
+* **Linux / Raspberry Pi (`rndis0` USB Ethernet):** automatically appears as a 480 Mbps network interface (`usb0` / `enx...`) with the robot at static IP `192.168.42.10/24` (configurable via `RNDIS_IP=...`). If you add a host `udev` rule to assign a stable interface name, match on USB `idVendor=="18d1"`, `idProduct=="4e24"`, and `serial` rather than MAC address, since `android_usb` randomizes the host MAC on `adbd` rebinds.
 
 ### 7. Recommended post-root checklist
 
