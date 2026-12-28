@@ -8,6 +8,10 @@ It is known to work with the following models:
 * Mijia STYJ02YM (viomi-v7)
 * Mijia STYTJ02YM (viomi-v8) (experimental)
 
+If adb is not working, there’s a fork in
+[deniszagitov/viomi-rootin](https://github.com/deniszagitov/viomi-rooting/tree/uart-ramfs-root)
+that documents a UART-based rooting mechanism.
+
 ## Prerequisites
 
 * a linux (Mac, raspberry pi or OpenWRT router may also work) machine with
